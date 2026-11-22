@@ -92,8 +92,8 @@ body.tv header .btn.hide{display:none}
 <div class="bar" id="bar"></div>
 <main id="app"></main>
 <section class="notes"><div class="grid two">
- <div class="col"><div class="card note"><div class="nt" id="t1" contenteditable="true" spellcheck="false" data-k="note1t" data-d="Notes 1"></div><div class="nb" id="b1" contenteditable="true" data-k="note1b" data-ph="Click here and start typing..."></div></div><div class="cr"><b>Prepared By Amr Mohamed</b>Senior Data Analyst &amp; AI Creative</div></div>
- <div class="col"><div class="card note"><div class="nt" id="t2" contenteditable="true" spellcheck="false" data-k="note2t" data-d="Notes 2"></div><div class="nb" id="b2" contenteditable="true" data-k="note2b" data-ph="Click here and start typing..."></div></div><div class="cr"><b>Approved By Eng. Mohamed Abdelsattar</b>Technical Director</div></div>
+ <div class="col"><div class="cr"><b>Prepared By Amr Mohamed</b>Senior Data Analyst &amp; AI Creative</div></div>
+ <div class="col"><div class="cr"><b>Approved By Eng. Mohamed Abdelsattar</b>Technical Director</div></div>
 </div></section>
 
 <dialog id="dlg"><h2 style="color:var(--tx);font-size:18px">Connect your data</h2>
@@ -251,12 +251,5 @@ function render(keep){
   (function step(t){const p=Math.min(1,(t-t0)/900);el.textContent=fmt(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})(t0)})}
 
 let _t;try{_t=localStorage.getItem('crs_theme')}catch(e){}theme(_t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
-/* ===== Editable note cards (saved in this browser) ===== */
-document.querySelectorAll('.note [contenteditable]').forEach(el=>{
- let v=null;try{v=localStorage.getItem('crs_'+el.dataset.k)}catch(e){}
- if(v!==null)el.textContent=v;else if(el.dataset.d)el.textContent=el.dataset.d;
- el.addEventListener('input',()=>{try{localStorage.setItem('crs_'+el.dataset.k,el.innerText.replace(/\n$/,''))}catch(e){}});
- el.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text'))});
-});
 start();
 </script></body></html>
