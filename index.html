@@ -110,9 +110,9 @@ const DEFAULT_SHEET_ID='';
 const REFRESH_MS=15000;
 
 const REG={
- Europe:{sheet:'Europe',ord:'europe',col:'#5b8cff',c:{rc:'recievedcr',ur:'releasedcr',it:'item',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaining',kcl:'remainingclarification2',ku:'remainingupdate2'}},
- Africa:{sheet:'Africa',ord:'africa',col:'#2ee6a6',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate'}},
- 'Latin America':{sheet:'Latin Amercain',ord:'africa',col:'#ffb84d',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate'}},
+ Europe:{sheet:'Europe',ord:'europe',col:'#5b8cff',c:{rc:'recievedcr',ur:'releasedcr',it:'item',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaining',kcl:'remainingclarification2',ku:'remainingupdate2',hv:'highvoltage',hold:'holdprocurementproduction'}},
+ Africa:{sheet:'Africa',ord:'africa',col:'#2ee6a6',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate',hv:'highvoltage',hold:'holdprocurementproduction'}},
+ 'Latin America':{sheet:'Latin Amercain',ord:'africa',col:'#ffb84d',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate',hv:'highvoltage',hold:'holdprocurement'}},
  Local:{sheet:'Local',ord:'local',col:'#ff6b8a',noCU:true,c:{rc:'receviedlocal',ur:'releasedlocalcr',it:'itemlocal'}}
 };
 const DAY=864e5,DATA={},PREV={};
@@ -211,7 +211,7 @@ function agg(key){
  for(const r of DATA[R.sheet].rows){
   const inR=ok(r.d),g=k=>r.v[R.c[k]]||0;
   if(!inR)continue;for(const k in R.c)T[k]+=g(k);
-  if(!/^rec/i.test(r.n)){const p=P[r.n]||(P[r.n]={ur:0,uu:0,ucl:0,it:0});p.ur+=g('ur');p.uu+=g('uu');p.ucl+=g('ucl');p.it+=g('it')}}
+  if(!/^rec/i.test(r.n)&&!/^(high voltage|hold procurement)/i.test(r.n)){const p=P[r.n]||(P[r.n]={ur:0,uu:0,ucl:0,it:0});p.ur+=g('ur');p.uu+=g('uu');p.ucl+=g('ucl');p.it+=g('it')}}
  T.pc=R.noCU?T.rc:T.rc+(T.kc||0);T.rm=T.pc-T.ur;T.pcl=T.rcl+T.kcl;T.rml=T.pcl-T.ucl;T.pu=T.ru+T.ku;T.rmu=T.pu-T.uu;T.pct=T.pc>0?Math.min(1,T.ur/T.pc):0;
 
  return{T,people:Object.entries(P).map(([n,v])=>({n,...v,tot:v.ur+v.uu+v.ucl})).filter(p=>p.tot+p.it>0).sort((a,b)=>b.tot-a.tot||b.it-a.it)}}
@@ -243,7 +243,7 @@ function render(keep){
   const k=S.tab,R=REG[k],{T,people}=agg(k),od=orders(k),mx=Math.max(1,...people.map(p=>p.tot));
   h=`<div class="grid"><div class="grid hero"><div class="card" style="display:grid;place-items:center"><h2>CRS Completion</h2>${ring(T.pct)}<div class="sub" style="margin-top:8px">${fmt(T.ur)} of ${fmt(T.pc)} released</div></div>
   <div class="grid kpis">${kpi('CRS',T.rc,T.pc,T.ur,T.rm)}${R.noCU?'':kpi('Clarification',T.rcl,T.pcl,T.ucl,T.rml)+kpi('Update',T.ru,T.pu,T.uu,T.rmu)}
-  <div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div></div></div>
+  <div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hv?`<div class="card"><h2>No. High Voltage</h2><div class="k"><div class="v" style="font-size:44px;color:var(--bad)">${N(T.hv)}</div><div class="l">High Voltage</div></div></div><div class="card"><h2>No. Hold Procurement &amp; Production</h2><div class="k"><div class="v" style="font-size:44px;color:var(--warn)">${N(T.hold)}</div><div class="l">On hold</div></div></div>`:''}</div></div>
   <div class="card"><h2>Orders Pipeline</h2><div class="pipe">${od.map(([l,v])=>`<div class="step"><div class="v">${N(v)}</div><div class="l">${l}</div></div>`).join('')}</div></div>
   <div class="card"><h2>Performance by Team Member</h2>${nameSlicer(people.map(p=>p.n).sort((a,b)=>a.localeCompare(b)))}${chart(S.names.size?people.filter(p=>S.names.has(p.n)):people,R)}</div></div>`}
  $('app').innerHTML=h;
