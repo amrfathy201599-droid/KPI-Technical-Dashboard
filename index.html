@@ -80,6 +80,17 @@ body.tv header .btn.hide{display:none}
 .cr{text-align:center;padding:16px 8px 6px;color:var(--mut);font-size:12px;letter-spacing:.4px}
 .cr b{display:block;color:var(--tx);font-size:15px;letter-spacing:.8px;margin-bottom:3px}
 @media(max-width:800px){.notes{padding-left:12px;padding-right:12px}}
+.alerts{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card.al{--c:var(--bad);display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 18%,transparent),var(--card) 65%)}
+.card.al.hold{--c:var(--warn)}
+.al::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(135deg,var(--c) 0 8px,transparent 8px 16px);opacity:.7}
+.al h2{margin:0;flex:1;font-size:12px;color:var(--tx)}
+.al .num{font-size:30px;font-weight:800;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.badge{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);position:relative}
+.badge::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:1.5px dashed var(--c);opacity:.6;animation:spin 9s linear infinite}
+.al.hv .badge svg{animation:zap 2.4s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zap{0%,80%,100%{opacity:1}85%,93%{opacity:.25}89%{opacity:1}}
 </style></head><body>
 <div class="orb o1"></div><div class="orb o2"></div>
 <header>
@@ -224,6 +235,7 @@ const N=v=>`<span class="n" data-id="${S.tab}_${nid++}" data-v="${v}">0</span>`;
 function ring(p,size=170,sm){return `<div class="ringwrap"><svg class="ring" width="${size}" height="${size}" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54" style="stroke-dashoffset:${339.3*(1-p)}"/></svg><div class="ringtxt"><div class="big" style="${sm?'font-size:30px':''}">${Math.round(p*100)}%</div><small>completed</small></div></div>`}
 function kpi(t,rc,pc,ur,rm){const p=pc>0?Math.min(1,ur/pc):0;
  return `<div class="card"><h2>${t}</h2><div class="row4 q"><div class="k"><div class="v">${N(rc)}</div><div class="l">Received</div></div><div class="k"><div class="v">${N(pc)}</div><div class="l">Processing</div></div><div class="k rel"><div class="v">${N(ur)}</div><div class="l">Released</div></div><div class="k rem"><div class="v">${N(rm)}</div><div class="l">Remaining</div></div></div><div class="prog"><i style="width:${p*100}%"></i></div></div>`}
+function alertCard(c,t,v,icon){return `<div class="card al ${c}"><div class="badge"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${icon}</svg></div><h2>${t}</h2><div class="num">${N(v)}</div></div>`}
 function trend(days){
  if(!days.length)return'<div class="sub">No data</div>';const W=600,H=130,mx=Math.max(1,...days.map(d=>Math.max(d.rc,d.ur))),bw=W/days.length;
  return `<svg viewBox="0 0 ${W} ${H+18}" width="100%">${days.map((d,i)=>{const x=i*bw+bw*.12,w=bw*.34,h1=d.rc/mx*H,h2=d.ur/mx*H;
@@ -243,7 +255,7 @@ function render(keep){
   const k=S.tab,R=REG[k],{T,people}=agg(k),od=orders(k),mx=Math.max(1,...people.map(p=>p.tot));
   h=`<div class="grid"><div class="grid hero"><div class="card" style="display:grid;place-items:center"><h2>CRS Completion</h2>${ring(T.pct)}<div class="sub" style="margin-top:8px">${fmt(T.ur)} of ${fmt(T.pc)} released</div></div>
   <div class="grid kpis">${kpi('CRS',T.rc,T.pc,T.ur,T.rm)}${R.noCU?'':kpi('Clarification',T.rcl,T.pcl,T.ucl,T.rml)+kpi('Update',T.ru,T.pu,T.uu,T.rmu)}
-  <div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hv?`<div class="card"><h2>No. High Voltage</h2><div class="k"><div class="v" style="font-size:44px;color:var(--bad)">${N(T.hv)}</div><div class="l">High Voltage</div></div></div><div class="card"><h2>No. Hold Procurement &amp; Production</h2><div class="k"><div class="v" style="font-size:44px;color:var(--warn)">${N(T.hold)}</div><div class="l">On hold</div></div></div>`:''}</div></div>
+  <div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hv?`<div class="alerts">${alertCard('hv','No. High Voltage',T.hv,'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>')}${alertCard('hold','No. Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</div>`:''}</div></div>
   <div class="card"><h2>Orders Pipeline</h2><div class="pipe">${od.map(([l,v])=>`<div class="step"><div class="v">${N(v)}</div><div class="l">${l}</div></div>`).join('')}</div></div>
   <div class="card"><h2>Performance by Team Member</h2>${nameSlicer(people.map(p=>p.n).sort((a,b)=>a.localeCompare(b)))}${chart(S.names.size?people.filter(p=>S.names.has(p.n)):people,R)}</div></div>`}
  $('app').innerHTML=h;
