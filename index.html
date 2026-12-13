@@ -125,6 +125,11 @@ body.tv header .btn.hide{display:none}
 .hvc.hold::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(135deg,var(--c) 0 10px,transparent 10px 20px);opacity:.8}
 .hvc.act{animation:rise .6s both,glow 2.4s ease-in-out infinite .6s}
 @keyframes glow{50%{box-shadow:0 0 34px -6px var(--c)}}
+.pg .hit{fill:transparent;transition:fill .2s}.pg:hover .hit{fill:color-mix(in srgb,var(--a) 9%,transparent)}.pg{cursor:default}
+.ctip{position:fixed;display:none;z-index:99;min-width:190px;padding:10px 12px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);box-shadow:0 14px 36px -10px rgba(0,0,0,.55);backdrop-filter:blur(10px);font-size:12px;pointer-events:none}
+.ctip .tn{font-weight:800;font-size:13px;margin-bottom:6px}.ctip .tr{display:flex;justify-content:space-between;gap:18px;padding:2px 0;color:var(--mut)}.ctip .tr b{color:var(--tx)}
+.ctip i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}.ctip .ts{height:1px;background:var(--soft);margin:6px 0}
+.ctip .tbar{height:5px;border-radius:9px;background:#a45bff;margin-top:6px;overflow:hidden}.ctip .tbar u{display:block;height:100%;background:#ffb84d}
 </style></head><body>
 <div class="orb o1"></div><div class="orb o2"></div>
 <header>
@@ -155,9 +160,9 @@ const DEFAULT_SHEET_ID='';
 const REFRESH_MS=15000;
 
 const REG={
- Europe:{sheet:'Europe',ord:'europe',col:'#5b8cff',c:{rc:'recievedcr',ur:'releasedcr',it:'item',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaining',kcl:'remainingclarification2',ku:'remainingupdate2',hvp:'processinghighvoltage',hvr:'receivedhighvoltage',hvu:'releasedhighvoltage',hold:'holdprocurementproduction'}},
- Africa:{sheet:'Africa',ord:'africa',col:'#2ee6a6',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate',hv:'highvoltage',hold:'holdprocurementproduction'}},
- 'Latin America':{sheet:'Latin Amercain',ord:'africa',col:'#ffb84d',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate',hv:'highvoltage',hold:'holdprocurement'}},
+ Europe:{sheet:'Europe',ord:'europe',col:'#5b8cff',c:{rc:'recievedcr',ur:'releasedcr',it:'item',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaining',kcl:'remainingclarification2',ku:'remainingupdate2',b3:'releasedcrsbefore330',a3:'releasedcrsafter330',hvp:'processinghighvoltage',hvr:'receivedhighvoltage',hvu:'releasedhighvoltage',hold:'holdprocurementproduction'}},
+ Africa:{sheet:'Africa',ord:'africa',col:'#2ee6a6',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate',b3:'crsbefore330',a3:'crsafter330',hv:'highvoltage',hold:'holdprocurementproduction'}},
+ 'Latin America':{sheet:'Latin Amercain',ord:'africa',col:'#ffb84d',c:{rc:'receivedcr',ur:'releasedcr',it:'itemafrica',rcl:'receivedclarification',ucl:'releasedclarification',ru:'receivedupdate',uu:'releasedupdate',kc:'remaningcrs',kcl:'remaningclarification',ku:'remainingupdate',b3:'crsbefore330',a3:'crsafter330',hv:'highvoltage',hold:'holdprocurement'}},
  Local:{sheet:'Local',ord:'local',col:'#ff6b8a',noCU:true,c:{rc:'receviedlocal',ur:'releasedlocalcr',it:'itemlocal'}}
 };
 const DAY=864e5,DATA={},PREV={};
@@ -242,21 +247,32 @@ function openDD(k,e){e.stopPropagation();S.open=S.open===k?'':k;document.querySe
 document.addEventListener('click',e=>{if(S.open&&!e.target.closest('.dd')){S.open='';document.querySelectorAll('.dd').forEach(d=>d.classList.remove('open'))}});
 function theme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('crs_theme',t)}catch(e){}$('tbtn').textContent=t==='dark'?'☀️':'🌙'}
 function yrs(){const y=new Set();for(const R of Object.values(REG))for(const r of DATA[R.sheet].rows)y.add(new Date(r.d).getUTCFullYear());return[...y].sort()}
+let CH={people:[],ser:[],has:false};
+function tipHTML(p){
+ const {ser,has}=CH,tot=(p.b3||0)+(p.a3||0),pb=tot?p.b3/tot*100:0;
+ return `<div class="tn">${p.n}</div>`+ser.map(q=>`<div class="tr"><span><i style="background:${q[2]}"></i>${q[0]}</span><b>${fmt(p[q[1]])}</b></div>`).join('')+
+  (has?`<div class="ts"></div><div class="tr"><span>☀️ CRS Before 3:30</span><b>${fmt(p.b3||0)}</b></div><div class="tr"><span>🌙 CRS After 3:30</span><b>${fmt(p.a3||0)}</b></div><div class="tbar"><u style="width:${pb}%"></u></div>`:'')}
+(function(){let t;const show=(e,g)=>{if(!t){t=document.createElement('div');t.className='ctip';document.body.appendChild(t)}
+  const p=CH.people[+g.dataset.i];if(!p)return;t.innerHTML=tipHTML(p);t.style.display='block';
+  const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=e.clientY-h-16;t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px'};
+ document.addEventListener('mousemove',e=>{const g=e.target.closest&&e.target.closest('.pg');if(g)show(e,g);else if(t)t.style.display='none'});
+ document.addEventListener('scroll',()=>{if(t)t.style.display='none'},true)})();
 function chart(people,R){
  if(!people.length)return'<div class="sub">No activity for the selected filters</div>';
  const ser=[['CRS','ur','#5b8cff'],...(R.noCU?[]:[['Update','uu','#ffb84d'],['Clarification','ucl','#a45bff']]),['Items','it','#2ee6a6']];
  const mx=Math.max(1,...people.flatMap(p=>ser.map(q=>p[q[1]]))),H=260,top=22,bot=105,bw=18,L=80,gw=Math.max(100,ser.length*(bw+3)+36),W=people.length*gw+L+20;
+ CH={people,ser,has:!!(R.c.b3&&R.c.a3)};
  const g=people.map((p,i)=>{const x0=L+i*gw+(gw-ser.length*(bw+3))/2;
-  return ser.map((q,j)=>{const v=p[q[1]],h=v/mx*H,x=x0+j*(bw+3);
-   return `<rect x="${x}" y="${top+H-h}" width="${bw}" height="${h}" rx="3" fill="${q[2]}"><title>${p.n} – ${q[0]}: ${fmt(v)}</title></rect>${v?`<text x="${x+bw/2}" y="${top+H-h-4}" font-size="11" style="fill:var(--tx)" text-anchor="middle">${fmt(v)}</text>`:''}`}).join('')+
-  `<text transform="translate(${L+i*gw+gw/2+8},${top+H+14}) rotate(-35)" font-size="11" style="fill:var(--mut)" text-anchor="end">${p.n}</text>`}).join('');
+  return `<g class="pg" data-i="${i}"><rect class="hit" x="${L+i*gw}" y="${top-14}" width="${gw}" height="${H+bot+14}" rx="10"/>`+ser.map((q,j)=>{const v=p[q[1]],h=v/mx*H,x=x0+j*(bw+3);
+   return `<rect x="${x}" y="${top+H-h}" width="${bw}" height="${h}" rx="3" fill="${q[2]}"></rect>${v?`<text x="${x+bw/2}" y="${top+H-h-4}" font-size="11" style="fill:var(--tx)" text-anchor="middle">${fmt(v)}</text>`:''}`}).join('')+
+  `<text transform="translate(${L+i*gw+gw/2+8},${top+H+14}) rotate(-35)" font-size="11" style="fill:var(--mut)" text-anchor="end">${p.n}</text></g>`}).join('');
  return `<div style="overflow-x:auto"><svg width="${W}" height="${top+H+bot}">${g}</svg></div><div class="sub" style="margin-top:6px">${ser.map(q=>`<span style="color:${q[2]}">■</span> ${q[0]}`).join(' &nbsp; ')}</div>`}
 function agg(key){
  const R=REG[key],T={},P={};for(const k in R.c)T[k]=0;
  for(const r of DATA[R.sheet].rows){
   const inR=ok(r.d),g=k=>r.v[R.c[k]]||0;
   if(!inR)continue;for(const k in R.c)T[k]+=g(k);
-  if(!/^rec/i.test(r.n)&&!/^(high voltage|processing high voltage|received high voltage|released high voltage|hold procurement)/i.test(r.n)){const p=P[r.n]||(P[r.n]={ur:0,uu:0,ucl:0,it:0});p.ur+=g('ur');p.uu+=g('uu');p.ucl+=g('ucl');p.it+=g('it')}}
+  if(!/^rec/i.test(r.n)&&!/^(high voltage|processing high voltage|received high voltage|released high voltage|hold procurement)/i.test(r.n)){const p=P[r.n]||(P[r.n]={ur:0,uu:0,ucl:0,it:0,b3:0,a3:0});p.b3+=g('b3');p.a3+=g('a3');p.ur+=g('ur');p.uu+=g('uu');p.ucl+=g('ucl');p.it+=g('it')}}
  T.pc=R.noCU?T.rc:T.rc+(T.kc||0);T.rm=T.pc-T.ur;T.pcl=T.rcl+T.kcl;T.rml=T.pcl-T.ucl;T.pu=T.ru+T.ku;T.rmu=T.pu-T.uu;T.pct=T.pc>0?Math.min(1,T.ur/T.pc):0;
 
  return{T,people:Object.entries(P).map(([n,v])=>({n,...v,tot:v.ur+v.uu+v.ucl})).filter(p=>p.tot+p.it>0).sort((a,b)=>b.tot-a.tot||b.it-a.it)}}
