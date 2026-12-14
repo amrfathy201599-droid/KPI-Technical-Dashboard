@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <title>CRS Command Center</title>
 <style>
 :root{--bg:#070b16;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.1);--tx:#eaf0ff;--mut:#8b97b8;--a:#5b8cff;--ok:#2ee6a6;--warn:#ffb84d;--bad:#ff6b8a;--soft:rgba(255,255,255,.08);--hdr:rgba(7,11,22,.7);--dlg:#0f1628;color-scheme:dark}
@@ -130,6 +132,61 @@ body.tv header .btn.hide{display:none}
 .ctip .tn{font-weight:800;font-size:13px;margin-bottom:6px}.ctip .tr{display:flex;justify-content:space-between;gap:18px;padding:2px 0;color:var(--mut)}.ctip .tr b{color:var(--tx)}
 .ctip i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}.ctip .ts{height:1px;background:var(--soft);margin:6px 0}
 .ctip .tbar{height:5px;border-radius:9px;background:#a45bff;margin-top:6px;overflow:hidden}.ctip .tbar u{display:block;height:100%;background:#ffb84d}
+
+/* ===== Blueprint drawing-sheet theme ===== */
+:root{--bg:#06182c;--card:rgba(20,64,118,.26);--bd:rgba(130,190,255,.26);--tx:#e9f3ff;--mut:#8fb2d9;--ok:#3be0a8;--warn:#ffb000;--bad:#ff5a5a;--soft:rgba(130,190,255,.12);--hdr:rgba(6,24,44,.88);--dlg:#0a2240;--grid:rgba(130,190,255,.07);--grid2:rgba(130,190,255,.13)}
+[data-theme=light]{--bg:#e8f0f9;--card:rgba(255,255,255,.72);--bd:rgba(20,80,150,.28);--tx:#0d2238;--mut:#4a6684;--soft:rgba(20,80,150,.09);--hdr:rgba(232,240,249,.92);--dlg:#fff;--grid:rgba(20,80,150,.07);--grid2:rgba(20,80,150,.14)}
+body{font-family:"Barlow","Segoe UI",system-ui,sans-serif;font-size:15px;background-color:var(--bg);background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-attachment:fixed}
+.orb{opacity:.1!important}
+header{border-bottom:2px solid var(--a);padding:12px 24px}
+.brand,h2,.k .v,.step .v,.ringtxt .big,.hvnum,.hvt b,.dbtn b{font-family:"Barlow Condensed","Barlow",sans-serif}
+.brand{font-size:26px;font-weight:700;letter-spacing:1px}
+.tab,.btn,.chip,.dbtn,.bar input[type=date]{border-radius:3px}
+.tab{padding:6px 18px;font-weight:500;letter-spacing:.4px}
+.tab.on,.chip.on{box-shadow:0 3px 0 0 var(--warn);color:#04101f}
+.card{position:relative;border-radius:4px;backdrop-filter:blur(6px);animation-duration:.5s}
+.card:not(.hvc)::before{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(var(--a),var(--a)) left top/16px 2px no-repeat,linear-gradient(var(--a),var(--a)) left top/2px 16px no-repeat,linear-gradient(var(--a),var(--a)) right top/16px 2px no-repeat,linear-gradient(var(--a),var(--a)) right top/2px 16px no-repeat,linear-gradient(var(--a),var(--a)) left bottom/16px 2px no-repeat,linear-gradient(var(--a),var(--a)) left bottom/2px 16px no-repeat,linear-gradient(var(--a),var(--a)) right bottom/16px 2px no-repeat,linear-gradient(var(--a),var(--a)) right bottom/2px 16px no-repeat}
+.card:nth-child(2){animation-delay:.07s}.card:nth-child(3){animation-delay:.14s}.card:nth-child(4){animation-delay:.21s}.card:nth-child(5){animation-delay:.28s}
+h2{font-size:15px;font-weight:600;letter-spacing:1.6px;border-bottom:1px dashed var(--bd);padding-bottom:8px}
+.k .v{font-size:36px;font-weight:700;line-height:1.05}.k .l{font-size:12px}
+.step .v{font-size:32px;font-weight:700}
+.ringtxt .big{font-size:56px;font-weight:700}
+.ring circle{stroke-linecap:butt}.ring .bg{stroke-dasharray:2 4}
+.prog{height:6px;border-radius:0;background:repeating-linear-gradient(90deg,var(--soft) 0 6px,transparent 6px 8px)}.prog i{border-radius:0}
+.pb,.step{border-radius:2px}
+.pb{background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 2px,transparent 2px 7px),linear-gradient(90deg,var(--a),var(--ok))}
+.hvc{border-radius:4px}.hvico{border-radius:4px}.hvico::after{border-radius:6px}
+.hvnum{font-size:54px;font-weight:700}
+.dp{border-radius:4px}.op{border-radius:2px}
+.ctip{border-radius:3px}
+.notes .grid{gap:0;border:1px solid var(--bd);background:var(--card);max-width:1500px;margin:8px 24px 40px}
+.notes .col+.col{border-left:1px solid var(--bd)}
+.cr{text-align:left;padding:14px 20px;font-size:13px}.cr b{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:600;letter-spacing:.6px}
+@media(max-width:700px){.notes .grid{margin:8px 12px 28px}.notes .col+.col{border-left:0;border-top:1px solid var(--bd)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Creative layer: instrument-panel details ===== */
+body{background-image:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%),radial-gradient(700px 500px at -5% 105%,color-mix(in srgb,var(--warn) 12%,transparent),transparent 70%),linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,100% 100%,120px 120px,120px 120px,24px 24px,24px 24px}
+header{border-bottom:0}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--warn),var(--a),transparent);background-size:220% 100%;animation:sweep 7s linear infinite}
+@keyframes sweep{to{background-position:-220% 0}}
+.tab{border-color:transparent;padding:7px 24px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);background:var(--soft)}
+.tab:hover{transform:none;background:color-mix(in srgb,var(--a) 28%,transparent)}
+.tab.on{box-shadow:none;background:linear-gradient(180deg,var(--a),color-mix(in srgb,var(--a) 70%,#000));color:#fff}
+h2::before{content:"";display:inline-block;width:7px;height:7px;margin-right:9px;background:var(--a);box-shadow:0 0 10px var(--a);transform:rotate(45deg);vertical-align:1px}
+.k .v{font-size:40px;text-shadow:0 0 18px color-mix(in srgb,currentColor 40%,transparent)}
+[data-theme=light] .k .v{text-shadow:none}
+.prog{height:10px;background:repeating-linear-gradient(90deg,var(--soft) 0 7px,transparent 7px 10px)}
+.prog i{background:repeating-linear-gradient(90deg,var(--a) 0 7px,transparent 7px 10px);filter:drop-shadow(0 0 5px var(--a))}
+.ring{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--a) 45%,transparent))}.ring circle{stroke-width:13}
+.hero .ringwrap::before{content:"";position:absolute;inset:0;margin:auto;width:184px;height:184px;border-radius:50%;border:1px dashed var(--bd);animation:orbit 50s linear infinite;pointer-events:none}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.hero>.card:first-child{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--a) 20%,transparent),transparent 68%),var(--card)}
+.card{transition:border-color .3s,box-shadow .3s}.card:hover{border-color:var(--a);box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 35%,transparent),0 16px 40px -22px var(--a)}
+.al{border-radius:4px;box-shadow:inset 5px 0 0 var(--c)}
+.step{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,transparent),transparent)}
+.pg rect[fill]{filter:drop-shadow(0 0 5px rgba(130,190,255,.35))}
+.brand b{text-shadow:0 0 18px var(--a)}
 </style></head><body>
 <div class="orb o1"></div><div class="orb o2"></div>
 <header>
@@ -330,8 +387,7 @@ function render(keep){
   const k=S.tab,R=REG[k],{T,people}=agg(k),od=orders(k),mx=Math.max(1,...people.map(p=>p.tot));
   h=`<div class="grid"><div class="grid hero"><div class="card" style="display:grid;place-items:center"><h2>CRS Completion</h2>${ring(T.pct)}<div class="sub" style="margin-top:8px">${fmt(T.ur)} of ${fmt(T.pc)} released</div></div>
   <div class="grid kpis">${kpi('CRS',T.rc,T.pc,T.ur,T.rm)}${R.noCU?'':kpi('Clarification',T.rcl,T.pcl,T.ucl,T.rml)+kpi('Update',T.ru,T.pu,T.uu,T.rmu)}
-  <div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hv&&!R.c.hvr?`<div class="alerts">${alertCard('hv','No. High Voltage',T.hv,'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>')}${alertCard('hold','No. Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</div>`:''}</div></div>
-  ${R.c.hvr?hvCards(T,R):''}
+  ${R.c.hvr?kpi('High Voltage',T.hvr,T.hvp,T.hvu,Math.max(0,(T.hvp||0)-(T.hvu||0))):''}<div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hvr?`<div class="alerts">${alertCard('hold','Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}${alertCard('hv','High Voltage Exceeded 2 Days',T.hvx,'<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M5 4 2 7M19 4l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>')}</div>`:R.c.hv?`<div class="alerts">${alertCard('hv','No. High Voltage',T.hv,'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>')}${alertCard('hold','No. Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</div>`:''}</div></div>
   <div class="card"><h2>Orders Pipeline</h2><div class="pipe">${od.map(([l,v])=>`<div class="step"><div class="v">${N(v)}</div><div class="l">${l}</div></div>`).join('')}</div></div>
   <div class="card"><h2>Performance by Team Member</h2>${nameSlicer(people.map(p=>p.n).sort((a,b)=>a.localeCompare(b)))}${chart(S.names.size?people.filter(p=>S.names.has(p.n)):people,R)}</div></div>`}
  $('app').innerHTML=h;
