@@ -187,6 +187,44 @@ h2::before{content:"";display:inline-block;width:7px;height:7px;margin-right:9px
 .step{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,transparent),transparent)}
 .pg rect[fill]{filter:drop-shadow(0 0 5px rgba(130,190,255,.35))}
 .brand b{text-shadow:0 0 18px var(--a)}
+
+/* ===== mini charts for CRS / Clarification / Update ===== */
+.hero .kpis{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.mc .k .v{font-size:28px}
+.mcs{display:block;width:100%;height:96px;margin:12px 0 6px;overflow:visible}
+.mc .lg{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--mut);margin-bottom:8px}
+.mc .lg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.mc .lg em{font-style:normal;margin-left:auto}.mc .lg b{font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--ok)}
+.mcs path[fill^=url]{animation:rise .8s both}
+
+/* ===== Requests Overview: bullet-style rows ===== */
+.cl{grid-column:1/-1}
+.rqlg{display:flex;flex-wrap:wrap;gap:18px;font-size:12px;color:var(--mut);margin:2px 0 6px}
+.rqlg i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:6px}
+.rqlg u{display:inline-block;width:2px;height:12px;background:#18b8ff;margin-right:7px;vertical-align:-2px;box-shadow:0 0 6px #18b8ff}
+.rqlg i.rel,.rqt i.rel{background:linear-gradient(90deg,#14e6a0,#c6f432)}.rqlg i.rem,.rqt i.rem{background:linear-gradient(90deg,#ff3d6e,#ff7a8f)}.rqt i.rem{box-shadow:0 0 14px -3px #ff3d6e}
+.rqr{display:grid;grid-template-columns:64px 150px 1fr auto;gap:18px;align-items:center;padding:16px 0;border-top:1px dashed var(--bd);animation:rise .6s both}
+.rqr:first-of-type{border-top:0}
+.rqring{position:relative;width:64px;height:64px}.rqring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.rqring circle{fill:none;stroke-width:7}.rqring .b{stroke:var(--soft)}
+.rqring .f{stroke-linecap:round;stroke-dasharray:163.4;animation:rqd 1.2s ease-out both;filter:drop-shadow(0 0 4px #2eea9a)}
+@keyframes rqd{from{stroke-dashoffset:163.4}}
+.rqring span{position:absolute;inset:0;display:grid;place-items:center;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:19px;font-weight:700}
+.rqn b{display:block;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+.rqn em{font-style:normal;font-size:12px;color:var(--mut)}
+.rqb{padding-top:20px}
+.rqt{position:relative;display:flex;height:26px;background:var(--soft);border-radius:3px}
+.rqt i{display:block;height:100%;transform-origin:left;animation:growx .8s cubic-bezier(.2,.8,.2,1) both}
+.rqt i.rel{box-shadow:0 0 14px -3px #2eea9a}
+.rqt u{position:absolute;top:-8px;bottom:-8px;width:2px;background:#18b8ff;box-shadow:0 0 8px #18b8ff;text-decoration:none}
+.rqt u::before{content:"";position:absolute;top:-3px;left:-4px;width:10px;height:10px;background:#18b8ff;transform:rotate(45deg)}
+.rqt s{position:absolute;top:-24px;left:8px;text-decoration:none;font-size:12px;font-weight:600;color:#18b8ff;white-space:nowrap}
+@keyframes growx{from{transform:scaleX(0)}}
+.rqs{display:grid;grid-template-columns:repeat(4,106px);gap:12px}
+.rqc{border-top:3px solid var(--c);padding-top:6px}
+.rqc span{display:block;font-size:15px;font-weight:700;color:var(--tx);letter-spacing:.2px}
+.rqc b{font-family:"Barlow Condensed","Barlow",sans-serif;font-size:36px;font-weight:700;line-height:1.05;color:var(--c)}
+@media(max-width:1100px){.rqr{grid-template-columns:64px 1fr;row-gap:12px}.rqb,.rqs{grid-column:1/-1}.rqs{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
 <div class="orb o1"></div><div class="orb o2"></div>
 <header>
@@ -342,6 +380,28 @@ const N=v=>`<span class="n" data-id="${S.tab}_${nid++}" data-v="${v}">0</span>`;
 function ring(p,size=170,sm){return `<div class="ringwrap"><svg class="ring" width="${size}" height="${size}" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54" style="stroke-dashoffset:${339.3*(1-p)}"/></svg><div class="ringtxt"><div class="big" style="${sm?'font-size:30px':''}">${Math.round(p*100)}%</div><small>completed</small></div></div>`}
 function kpi(t,rc,pc,ur,rm){const p=pc>0?Math.min(1,ur/pc):0;
  return `<div class="card"><h2>${t}</h2><div class="row4 q"><div class="k"><div class="v">${N(rc)}</div><div class="l">Received</div></div><div class="k"><div class="v">${N(pc)}</div><div class="l">Processing</div></div><div class="k rel"><div class="v">${N(ur)}</div><div class="l">Released</div></div><div class="k rem"><div class="v">${N(rm)}</div><div class="l">Remaining</div></div></div><div class="prog"><i style="width:${p*100}%"></i></div></div>`}
+function mc(t,R,cr,cu,rc,pc,ur,rm){
+ const n=14,base=S.last||Date.now(),mr={},mu={};
+ for(const r of DATA[R.sheet].rows){const a=r.v[R.c[cr]],b=r.v[R.c[cu]];if(a)mr[r.d]=(mr[r.d]||0)+a;if(b)mu[r.d]=(mu[r.d]||0)+b}
+ const ds=Array.from({length:n},(_,i)=>base-(n-1-i)*DAY),A=ds.map(d=>mr[d]||0),B=ds.map(d=>mu[d]||0),mx=Math.max(1,...A,...B),W=260,H=92,bw=W/n,y=v=>H-6-v/mx*(H-22);
+ const pts=A.map((v,i)=>[i*bw+bw/2,y(v)]),ln=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' '),ar=ln+` L${pts[n-1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H}Z`,id='mg'+t.replace(/\W/g,''),pr=pc>0?Math.min(1,ur/pc):0,L=n-1;
+ const bars=B.map((v,i)=>{const h=Math.max(v?3:1,H-6-y(v));return `<rect x="${i*bw+bw*.28}" y="${H-6-h}" width="${bw*.44}" height="${h}" rx="2" style="fill:var(--ok)" opacity="${v?(i===L?1:.55):.18}"/>`}).join('');
+ const hit=ds.map((d,i)=>`<rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"><title>${dstr(d)}: Received ${fmt(A[i])} · Released ${fmt(B[i])}</title></rect>`).join('');
+ return `<div class="card mc"><h2>${t}</h2><div class="row4 q"><div class="k"><div class="v">${N(rc)}</div><div class="l">Received</div></div><div class="k"><div class="v">${N(pc)}</div><div class="l">Processing</div></div><div class="k rel"><div class="v">${N(ur)}</div><div class="l">Released</div></div><div class="k rem"><div class="v">${N(rm)}</div><div class="l">Remaining</div></div></div>
+ <svg class="mcs" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a)" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--a)" stop-opacity="0"/></linearGradient></defs>
+ <line x1="0" x2="${W}" y1="${H-6}" y2="${H-6}" style="stroke:var(--bd)"/>${bars}<path d="${ar}" fill="url(#${id})"/><path d="${ln}" fill="none" style="stroke:var(--a)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${hit}</svg>
+ <div class="lg"><span><i style="background:var(--a)"></i>Received</span><span><i style="background:var(--ok)"></i>Released</span><em>last ${n} days</em><b>${Math.round(pr*100)}%</b></div><div class="prog"><i style="width:${pr*100}%"></i></div></div>`}
+function cluster(R,T){
+ const z=v=>v||0,rows=[['CRS',T.rc,T.pc,T.ur,T.rm]];
+ if(!R.noCU)rows.push(['Clarification',T.rcl,T.pcl,T.ucl,T.rml],['Update',T.ru,T.pu,T.uu,T.rmu]);
+ if(R.c.hvr)rows.push(['High Voltage',T.hvr,T.hvp,T.hvu,Math.max(0,z(T.hvp)-z(T.hvu))]);
+ const mx=Math.max(1,...rows.map(r=>Math.max(z(r[1]),z(r[3])+z(r[4])))),C=163.4;
+ const chip=(l,v,c)=>`<div class="rqc" style="--c:${c}"><span>${l}</span><b>${N(v)}</b></div>`;
+ return `<div class="card cl"><h2>Requests Overview</h2><div class="rqlg"><span><i class="rel"></i>Released</span><span><i class="rem"></i>Remaining</span><span><u></u>Received marker</span></div>${rows.map((r,gi)=>{const rc=z(r[1]),pc=z(r[2]),ur=z(r[3]),rm=z(r[4]),p=pc>0?Math.round(Math.min(1,ur/pc)*100):0,wr=ur/mx*100,wm=rm/mx*100,wc=Math.min(98,rc/mx*100);
+  return `<div class="rqr" style="animation-delay:${gi*.08}s"><div class="rqring"><svg viewBox="0 0 64 64"><defs><linearGradient id="rg${gi}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14e6a0"/><stop offset="1" stop-color="#c6f432"/></linearGradient></defs><circle class="b" cx="32" cy="32" r="26"/><circle class="f" cx="32" cy="32" r="26" stroke="url(#rg${gi})" style="stroke-dashoffset:${C*(1-p/100)}"/></svg><span>${p}%</span></div>
+  <div class="rqn"><b>${r[0]}</b><em>${fmt(ur)} of ${fmt(pc)} released</em></div>
+  <div class="rqb"><div class="rqt" title="${r[0]}: Released ${fmt(ur)} · Remaining ${fmt(rm)} · Received ${fmt(rc)}"><i class="rel" style="width:${wr}%"></i><i class="rem" style="width:${wm}%"></i><u style="left:${wc}%"><s>${fmt(rc)}</s></u></div></div>
+  <div class="rqs">${chip('Processing',pc,'#d34dff')}${chip('Received',rc,'#18b8ff')}${chip('Released',ur,'#2eea9a')}${chip('Remaining',rm,'#ff5a7e')}</div></div>`}).join('')}</div>`}
 function alertCard(c,t,v,icon){return `<div class="card al ${c}"><div class="badge"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${icon}</svg></div><h2>${t}</h2><div class="num">${N(v)}</div></div>`}
 
 function hvSpark(R,cols,n=10){
@@ -386,8 +446,8 @@ function render(keep){
  }else{
   const k=S.tab,R=REG[k],{T,people}=agg(k),od=orders(k),mx=Math.max(1,...people.map(p=>p.tot));
   h=`<div class="grid"><div class="grid hero"><div class="card" style="display:grid;place-items:center"><h2>CRS Completion</h2>${ring(T.pct)}<div class="sub" style="margin-top:8px">${fmt(T.ur)} of ${fmt(T.pc)} released</div></div>
-  <div class="grid kpis">${kpi('CRS',T.rc,T.pc,T.ur,T.rm)}${R.noCU?'':kpi('Clarification',T.rcl,T.pcl,T.ucl,T.rml)+kpi('Update',T.ru,T.pu,T.uu,T.rmu)}
-  ${R.c.hvr?kpi('High Voltage',T.hvr,T.hvp,T.hvu,Math.max(0,(T.hvp||0)-(T.hvu||0))):''}<div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hvr?`<div class="alerts">${alertCard('hold','Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}${alertCard('hv','High Voltage Exceeded 2 Days',T.hvx,'<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M5 4 2 7M19 4l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>')}</div>`:R.c.hv?`<div class="alerts">${alertCard('hv','No. High Voltage',T.hv,'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>')}${alertCard('hold','No. Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</div>`:''}</div></div>
+  <div class="grid kpis">${cluster(R,T)}
+  <div class="card"><h2>Items</h2><div class="k"><div class="v" style="font-size:44px">${N(T.it)}</div><div class="l">Items processed</div></div></div>${R.c.hvr?`<div class="alerts">${alertCard('hold','Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}${alertCard('hv','High Voltage Exceeded 2 Days',T.hvx,'<circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M5 4 2 7M19 4l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>')}</div>`:R.c.hv?`<div class="alerts">${alertCard('hv','No. High Voltage',T.hv,'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>')}${alertCard('hold','No. Hold Procurement &amp; Production',T.hold,'<path d="M9 7v10M15 7v10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</div>`:''}</div></div>
   <div class="card"><h2>Orders Pipeline</h2><div class="pipe">${od.map(([l,v])=>`<div class="step"><div class="v">${N(v)}</div><div class="l">${l}</div></div>`).join('')}</div></div>
   <div class="card"><h2>Performance by Team Member</h2>${nameSlicer(people.map(p=>p.n).sort((a,b)=>a.localeCompare(b)))}${chart(S.names.size?people.filter(p=>S.names.has(p.n)):people,R)}</div></div>`}
  $('app').innerHTML=h;
